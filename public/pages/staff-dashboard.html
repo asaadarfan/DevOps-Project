@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Dashboard — SecureBank</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <h2>🏦 SecureBank</h2>
+      <p>Staff Portal</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Operations</div>
+      <ul style="list-style:none;">
+        <li><a href="#" class="nav-link active" data-section="sec-dashboard"><span class="icon">📊</span>Dashboard</a></li>
+        <li><a href="#" class="nav-link" data-section="sec-customers" data-roles="teller,fraud_analyst,manager,admin"><span class="icon">👥</span>Customers</a></li>
+        <li><a href="#" class="nav-link" data-section="sec-accounts"><span class="icon">💳</span>Accounts</a></li>
+        <li><a href="#" class="nav-link" data-section="sec-txns"><span class="icon">↔️</span>Transactions</a></li>
+      </ul>
+      <div class="nav-section">Teller</div>
+      <ul style="list-style:none;">
+        <li><a href="#" class="nav-link" data-section="sec-deposit"><span class="icon">💵</span>Process Deposit</a></li>
+      </ul>
+      <div class="nav-section">Security</div>
+      <ul style="list-style:none;">
+        <li><a href="#" class="nav-link" data-section="sec-fraud" data-roles="fraud_analyst,manager,admin"><span class="icon">🚨</span>Fraud Monitoring</a></li>
+        <li><a href="#" class="nav-link" data-section="sec-integrity" data-roles="fraud_analyst,manager,admin"><span class="icon">🔗</span>Integrity Check</a></li>
+        <li><a href="#" class="nav-link" data-section="sec-logs" data-roles="manager,admin"><span class="icon">📋</span>Audit Logs</a></li>
+      </ul>
+      <div class="nav-section">Reports</div>
+      <ul style="list-style:none;">
+        <li><a href="#" class="nav-link" data-section="sec-reports" data-roles="manager,admin"><span class="icon">📈</span>Reports</a></li>
+      </ul>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <strong id="sidebarUserName">Loading...</strong>
+        <span id="sidebarUserEmail"></span>
+        <span id="sidebarRole" class="badge badge-info mt-1"></span>
+      </div>
+      <button id="logoutBtn" class="btn btn-outline btn-sm btn-full">Logout</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-content">
+    <header class="topbar">
+      <button class="hamburger">☰</button>
+      <span class="topbar-title">Staff Dashboard</span>
+      <div class="topbar-actions">
+        <a href="/admin" class="btn btn-sm btn-outline">Admin Panel →</a>
+        <button id="topbarLogoutBtn" class="btn btn-sm btn-outline">Sign Out</button>
+      </div>
+    </header>
+
+    <main class="page">
+      <div id="pageMsg"></div>
+
+      <!-- DASHBOARD -->
+      <section id="sec-dashboard" class="page-section">
+        <div class="page-header"><h2>Staff Overview</h2></div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="label">Total Customers</div><div class="value" id="statUsers">—</div></div>
+          <div class="stat-card"><div class="label">Total Accounts</div><div class="value" id="statAccounts">—</div></div>
+          <div class="stat-card"><div class="label">Transactions</div><div class="value" id="statTxns">—</div></div>
+          <div class="stat-card"><div class="label">Total Balance</div><div class="value green" id="statBalance">—</div></div>
+          <div class="stat-card"><div class="label">Pending Fraud Alerts</div><div class="value orange" id="statAlerts">—</div></div>
+        </div>
+      </section>
+
+      <!-- CUSTOMERS -->
+      <section id="sec-customers" class="page-section hidden">
+        <div class="page-header"><h2>Customer Management</h2></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Branch</th><th>Status</th><th>Joined</th></tr></thead>
+              <tbody id="customersBody"><tr class="empty-row"><td colspan="7">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACCOUNTS -->
+      <section id="sec-accounts" class="page-section hidden">
+        <div class="page-header"><h2>All Accounts</h2></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Account No.</th><th>Owner</th><th>Type</th><th>Balance</th><th>Status</th><th>Branch</th><th>Actions</th></tr></thead>
+              <tbody id="staffAccountsBody"><tr class="empty-row"><td colspan="7">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANSACTIONS -->
+      <section id="sec-txns" class="page-section hidden">
+        <div class="page-header"><h2>All Transactions</h2></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Type</th><th>Amount</th><th>From</th><th>To</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody id="staffTxnBody"><tr class="empty-row"><td colspan="7">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROCESS DEPOSIT (Teller) -->
+      <section id="sec-deposit" class="page-section hidden">
+        <div class="page-header"><h2>Process Deposit</h2></div>
+        <div class="card" style="max-width:480px;">
+          <form id="staffDepositForm">
+            <div class="form-group">
+              <label>Destination Account ID</label>
+              <input type="number" name="to_account_id" class="form-control" placeholder="e.g. 1" required />
+            </div>
+            <div class="form-group">
+              <label>Amount ($)</label>
+              <input type="number" name="amount" class="form-control" min="1" step="0.01" required />
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <input type="text" name="description" class="form-control" placeholder="Cash deposit" />
+            </div>
+            <button type="submit" class="btn btn-success btn-full">Process Deposit</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- FRAUD MONITORING -->
+      <section id="sec-fraud" class="page-section hidden">
+        <div class="page-header"><h2>Fraud Alerts</h2></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Txn</th><th>Type</th><th>Risk</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="staffFraudBody"><tr class="empty-row"><td colspan="7">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTEGRITY -->
+      <section id="sec-integrity" class="page-section hidden">
+        <div class="page-header">
+          <h2>Hash Chain Integrity</h2>
+          <button class="btn btn-sm btn-primary" onclick="loadIntegrity()">Run Verification</button>
+        </div>
+        <div id="integrityContainer" class="card">
+          <p class="text-muted">Click "Run Verification" to check the transaction hash chain.</p>
+        </div>
+      </section>
+
+      <!-- AUDIT LOGS -->
+      <section id="sec-logs" class="page-section hidden">
+        <div class="page-header"><h2>Audit Logs</h2></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Txn</th><th>Action</th><th>Performed By</th><th>Notes</th><th>Date</th></tr></thead>
+              <tbody id="logsBody"><tr class="empty-row"><td colspan="6">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section id="sec-reports" class="page-section hidden">
+        <div class="page-header">
+          <h2>Reports</h2>
+          <button class="btn btn-sm btn-primary" onclick="loadReports()">Refresh</button>
+        </div>
+        <div id="reportContent">Loading...</div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/staff.js"></script>
+</body>
+</html>

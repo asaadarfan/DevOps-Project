@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — SecureBank</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <h2>🏦 SecureBank</h2>
+      <p>Admin Panel</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Overview</div>
+      <ul style="list-style:none;">
+        <li><a href="#" class="nav-link active" data-section="sec-overview"><span class="icon">📊</span>Overview</a></li>
+      </ul>
+      <div class="nav-section">Management</div>
+      <ul style="list-style:none;">
+        <li><a href="#" class="nav-link" data-section="sec-branches"><span class="icon">🏢</span>Branches</a></li>
+        <li><a href="#" class="nav-link" data-section="sec-staff"><span class="icon">👔</span>Staff</a></li>
+      </ul>
+      <div class="nav-section">Security</div>
+      <ul style="list-style:none;">
+        <li><a href="#" class="nav-link" data-section="sec-fraud"><span class="icon">🚨</span>Fraud Reports</a></li>
+        <li><a href="#" class="nav-link" data-section="sec-chain"><span class="icon">🔗</span>Hash Chain</a></li>
+        <li><a href="#" class="nav-link" data-section="sec-logs"><span class="icon">📋</span>Full Audit Logs</a></li>
+      </ul>
+      <div class="nav-section">Analytics</div>
+      <ul style="list-style:none;">
+        <li><a href="#" class="nav-link" data-section="sec-reports"><span class="icon">📈</span>Reports</a></li>
+      </ul>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <strong id="sidebarUserName">Loading...</strong>
+        <span id="sidebarUserEmail"></span>
+        <span id="sidebarRole" class="badge badge-danger mt-1"></span>
+      </div>
+      <a href="/staff" class="btn btn-outline btn-sm btn-full mb-1">← Staff Dashboard</a>
+      <button id="logoutBtn" class="btn btn-danger btn-sm btn-full">Logout</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-content">
+    <header class="topbar">
+      <button class="hamburger">☰</button>
+      <span class="topbar-title">Admin Control Panel</span>
+      <div class="topbar-actions">
+        <button id="topbarLogoutBtn" class="btn btn-sm btn-outline">Sign Out</button>
+      </div>
+    </header>
+
+    <main class="page">
+      <div id="pageMsg"></div>
+
+      <!-- OVERVIEW -->
+      <section id="sec-overview" class="page-section">
+        <div class="page-header"><h2>System Overview</h2></div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="label">Total Users</div><div class="value" id="statUsers">—</div></div>
+          <div class="stat-card"><div class="label">Total Accounts</div><div class="value" id="statAccounts">—</div></div>
+          <div class="stat-card"><div class="label">Transactions</div><div class="value" id="statTxns">—</div></div>
+          <div class="stat-card"><div class="label">System Balance</div><div class="value green" id="statBalance">—</div></div>
+          <div class="stat-card"><div class="label">Pending Alerts</div><div class="value red" id="statAlerts">—</div></div>
+        </div>
+      </section>
+
+      <!-- BRANCHES -->
+      <section id="sec-branches" class="page-section hidden">
+        <div class="page-header">
+          <h2>Branch Management</h2>
+          <button class="btn btn-sm btn-primary" onclick="openModal('branchModal')">+ Add Branch</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Name</th><th>City</th><th>Address</th><th>Phone</th><th>Manager</th><th>Actions</th></tr></thead>
+              <tbody id="branchesBody"><tr class="empty-row"><td colspan="7">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAFF -->
+      <section id="sec-staff" class="page-section hidden">
+        <div class="page-header">
+          <h2>Staff Management</h2>
+          <button id="openStaffModal" class="btn btn-sm btn-primary">+ Add Staff</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Branch</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="staffBody"><tr class="empty-row"><td colspan="7">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- FRAUD REPORTS -->
+      <section id="sec-fraud" class="page-section hidden">
+        <div class="page-header"><h2>All Fraud Alerts</h2></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Txn</th><th>Type</th><th>Risk</th><th>Analyst</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody id="adminFraudBody"><tr class="empty-row"><td colspan="7">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- HASH CHAIN -->
+      <section id="sec-chain" class="page-section hidden">
+        <div class="page-header">
+          <h2>Transaction Hash Chain</h2>
+          <button class="btn btn-sm btn-primary" onclick="loadChain()">Verify Integrity</button>
+        </div>
+        <div id="chainContainer" class="card">
+          <p class="text-muted">Click "Verify Integrity" to inspect the full blockchain-inspired transaction chain.</p>
+        </div>
+      </section>
+
+      <!-- AUDIT LOGS -->
+      <section id="sec-logs" class="page-section hidden">
+        <div class="page-header"><h2>Full Audit Logs</h2></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Txn</th><th>Details</th><th>Action</th><th>Performer</th><th>Notes</th><th>Date</th></tr></thead>
+              <tbody id="adminLogsBody"><tr class="empty-row"><td colspan="7">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section id="sec-reports" class="page-section hidden">
+        <div class="page-header">
+          <h2>Analytics & Reports</h2>
+          <button class="btn btn-sm btn-primary" onclick="loadFullReports()">Refresh</button>
+        </div>
+        <div id="fullReportContent">Loading...</div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ── Create Branch Modal ── -->
+<div class="modal-overlay" id="branchModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('branchModal')">&times;</button>
+    <h3 class="modal-title">Add New Branch</h3>
+    <form id="createBranchForm">
+      <div class="form-group"><label>Branch Name</label><input type="text" name="name" class="form-control" required /></div>
+      <div class="form-group"><label>Address</label><input type="text" name="address" class="form-control" required /></div>
+      <div class="form-row">
+        <div class="form-group"><label>City</label><input type="text" name="city" class="form-control" required /></div>
+        <div class="form-group"><label>Phone</label><input type="text" name="phone" class="form-control" /></div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Create Branch</button>
+    </form>
+  </div>
+</div>
+
+<!-- ── Create Staff Modal ── -->
+<div class="modal-overlay" id="staffModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('staffModal')">&times;</button>
+    <h3 class="modal-title">Add Staff Member</h3>
+    <form id="createStaffForm">
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" name="first_name" class="form-control" required /></div>
+        <div class="form-group"><label>Last Name</label><input type="text" name="last_name" class="form-control" required /></div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" name="email" class="form-control" required /></div>
+      <div class="form-group"><label>Phone</label><input type="text" name="phone" class="form-control" /></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Role</label>
+          <select name="role" class="form-control" required>
+            <option value="teller">Teller</option>
+            <option value="fraud_analyst">Fraud Analyst</option>
+            <option value="manager">Manager</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Branch</label>
+          <select name="branch_id" id="staffBranchSelect" class="form-control"></select>
+        </div>
+      </div>
+      <div class="form-group"><label>Password</label><input type="password" name="password" class="form-control" required /></div>
+      <button type="submit" class="btn btn-primary btn-full">Create Staff</button>
+    </form>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

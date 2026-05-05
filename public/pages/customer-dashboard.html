@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Dashboard — SecureBank</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <h2>🏦 SecureBank</h2>
+      <p>Customer Portal</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <ul style="list-style:none;">
+        <li><a href="#" class="nav-link active" data-section="sec-dashboard"><span class="icon">📊</span>Dashboard</a></li>
+        <li><a href="#" class="nav-link" data-section="sec-history"><span class="icon">🗂️</span>Transaction History</a></li>
+      </ul>
+      <div class="nav-section">Transactions</div>
+      <ul style="list-style:none;">
+        <li><a href="#" class="nav-link" data-section="sec-transfer"><span class="icon">↔️</span>Send Money</a></li>
+      </ul>
+      <div class="nav-section">Security</div>
+      <ul style="list-style:none;">
+        <li><a href="#" class="nav-link" data-section="sec-fraud"><span class="icon">🚨</span>Fraud Alerts</a></li>
+        <li><a href="#" class="nav-link" data-section="sec-sessions"><span class="icon">💻</span>Device Sessions</a></li>
+      </ul>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <strong id="sidebarUserName">Loading...</strong>
+        <span id="sidebarUserEmail"></span>
+        <span id="sidebarRole" class="badge badge-info mt-1"></span>
+      </div>
+      <button id="logoutBtn" class="btn btn-outline btn-sm btn-full">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="main-content">
+    <header class="topbar">
+      <button class="hamburger">☰</button>
+      <span class="topbar-title">Customer Dashboard</span>
+      <div class="topbar-actions">
+        <button id="topbarLogoutBtn" class="btn btn-sm btn-outline">Sign Out</button>
+      </div>
+    </header>
+
+    <main class="page">
+      <div id="pageMsg"></div>
+
+      <!-- ── DASHBOARD OVERVIEW ── -->
+      <section id="sec-dashboard" class="page-section">
+        <div class="page-header"><h2>Welcome back!</h2></div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="label">Total Balance</div>
+            <div class="value green" id="dashBalance">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Account Number</div>
+            <div class="value" id="dashAccountNumber" style="font-size:1rem;">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Recent Transactions</div>
+            <div class="value" id="dashTxnCount">—</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Recent Transactions</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Type</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody id="recentTxnBody"><tr class="empty-row"><td colspan="5">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── TRANSACTION HISTORY ── -->
+      <section id="sec-history" class="page-section hidden">
+        <div class="page-header"><h2>Transaction History</h2></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Type</th><th>From</th><th>To</th><th>Amount</th><th>Status</th><th>Date</th></tr>
+              </thead>
+              <tbody id="historyBody"><tr class="empty-row"><td colspan="7">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── TRANSFER ── -->
+      <section id="sec-transfer" class="page-section hidden">
+        <div class="page-header"><h2>Send Money</h2></div>
+        <div class="card" style="max-width:480px;">
+          <form id="transferForm">
+            <div class="form-group">
+              <label>From Account</label>
+              <select name="from_account_id" class="form-control account-select" required></select>
+            </div>
+            <div class="form-group">
+              <label>Recipient Account ID</label>
+              <input type="number" name="to_account_id" class="form-control" placeholder="e.g. 12" min="1" step="1" required />
+            </div>
+            <div class="form-group">
+              <label>Amount ($)</label>
+              <input type="number" name="amount" class="form-control" min="1" step="0.01" placeholder="0.00" required />
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <input type="text" name="description" class="form-control" placeholder="e.g. Rent payment" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Send Transfer</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ── FRAUD ALERTS ── -->
+      <section id="sec-fraud" class="page-section hidden">
+        <div class="page-header"><h2>Fraud Alerts on My Account</h2></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Type</th><th>Risk</th><th>Description</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody id="fraudBody"><tr class="empty-row"><td colspan="6">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── SESSIONS ── -->
+      <section id="sec-sessions" class="page-section hidden">
+        <div class="page-header"><h2>Device Sessions</h2></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>IP Address</th><th>Device</th><th>Trusted</th><th>Active</th><th>Last Seen</th><th>Action</th></tr></thead>
+              <tbody id="sessionsBody"><tr class="empty-row"><td colspan="6">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div><!-- /main-content -->
+</div><!-- /layout -->
+
+<script src="/js/api.js"></script>
+<script src="/js/customer.js"></script>
+</body>
+</html>

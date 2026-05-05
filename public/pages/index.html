@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureBank — Fraud-Aware Banking System</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="landing">
+
+  <!-- Nav -->
+  <nav class="landing-nav">
+    <span class="brand">🏦 SecureBank</span>
+    <div class="links">
+      <a href="/login">Login</a>
+      <a href="/register">Register</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1>Banking You Can Trust</h1>
+    <p>SecureBank protects your money with blockchain-inspired transaction integrity, real-time fraud detection, and enterprise-grade security.</p>
+    <div class="cta">
+      <a href="/register" class="btn btn-accent">Open an Account</a>
+      <a href="/login"    class="btn btn-outline" style="border-color:#fff;color:#fff;">Sign In</a>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features">
+    <h2>Why SecureBank?</h2>
+    <div class="features-grid">
+
+      <div class="feature-card">
+        <div class="icon">🔗</div>
+        <h3>Hash Chain Integrity</h3>
+        <p>Every transaction is sealed with SHA-256 chained hashes — any tampering is instantly detected.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="icon">🚨</div>
+        <h3>Fraud Detection</h3>
+        <p>Real-time rule engine flags high-amount, velocity, new-device, and rapid-transfer anomalies.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="icon">🔐</div>
+        <h3>JWT + bcrypt Security</h3>
+        <p>Passwords are bcrypt-hashed. Every API request requires a signed JWT. Role-based access enforced.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="icon">📋</div>
+        <h3>Full Audit Trail</h3>
+        <p>Append-only logs capture every action — created, approved, flagged, reversed — with timestamps.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="icon">👥</div>
+        <h3>Multi-Role System</h3>
+        <p>Customer, Teller, Fraud Analyst, Manager, and Admin roles with scoped dashboards.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="icon">📊</div>
+        <h3>Reports & Analytics</h3>
+        <p>Daily and weekly reports, top accounts by volume, and fraud breakdown by branch.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Demo Accounts -->
+  <section style="padding: 3rem 2rem; background: var(--surface); text-align: center;">
+    <div style="max-width: 700px; margin: 0 auto;">
+      <h2 style="margin-bottom: 1.5rem;">Demo Accounts</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;text-align:left;">
+        <div class="card">
+          <div class="card-title">👤 Customer</div>
+          <p>customer1@securebank.com</p>
+          <p class="text-muted">password: password123</p>
+        </div>
+        <div class="card">
+          <div class="card-title">🏧 Teller</div>
+          <p>teller@securebank.com</p>
+          <p class="text-muted">password: staffpass123</p>
+        </div>
+        <div class="card">
+          <div class="card-title">🔍 Fraud Analyst</div>
+          <p>analyst@securebank.com</p>
+          <p class="text-muted">password: analystpass123</p>
+        </div>
+        <div class="card">
+          <div class="card-title">⚙️ Admin</div>
+          <p>admin@securebank.com</p>
+          <p class="text-muted">password: adminpass123</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    &copy; 2024 SecureBank — DBMS Semester Project &nbsp;|&nbsp; Built with Node.js, PostgreSQL, and HTML/CSS/JS
+  </footer>
+
+</body>
+</html>
