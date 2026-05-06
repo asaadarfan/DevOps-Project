@@ -576,13 +576,14 @@ async function seed() {
          '{"status":"ACTIVE"}','{"status":"FROZEN"}','10.0.1.7'::inet),
         ($3,'ASSIGN_ANALYST','fraud_alert',$4,
          '{"assigned_analyst":null}',
-         '{"assigned_analyst":' || $3::TEXT || '}',
+         $5,
          '10.0.1.2'::inet)
     `, [
       admin1.staff_id,
       hamzaCurrent.account_id,
       analyst.staff_id,
       manualAlert.alert_id,
+      `{"assigned_analyst":${analyst.staff_id}}`,
     ]);
     log('System audit entries recorded');
 
