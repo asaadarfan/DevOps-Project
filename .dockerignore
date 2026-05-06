@@ -1,0 +1,30 @@
+# Dependencies — reinstalled inside the image from package.json
+node_modules
+npm-debug.log*
+
+# Environment files — secrets must never end up in the image
+.env
+.env.*
+!.env.example
+
+# Git metadata — not needed at runtime
+.git
+.gitignore
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Test files — not needed in the production image
+tests/
+coverage/
+
+# GitHub Actions config — not needed at runtime
+.github/
+
+# Docker files themselves
+Dockerfile
+docker-compose.yml
+.dockerignore

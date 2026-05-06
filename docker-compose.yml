@@ -1,0 +1,64 @@
+# docker-compose.yml — SecureBank local / classroom deployment
+# Usage:
+#   docker compose up --build        (first run — builds image, starts everything)
+#   docker compose up                (subsequent runs — DB data persists in named volume)
+#   docker compose down -v           (full reset — also destroys the DB volume)
+
+services:
+
+  # ── PostgreSQL database ──────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    container_name: securebank_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: securebank
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      # Persist database data across container restarts
+      - postgres_data:/var/lib/postgresql/data
+      # Automatically apply the schema when the volume is first created
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d securebank"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # ── Node.js application ──────────────────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: securebank_app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: securebank
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      JWT_SECRET: securebank_classroom_jwt_secret_2026
+      JWT_EXPIRES_IN: 8h
+      FRAUD_HIGH_AMOUNT: 10000
+      FRAUD_VELOCITY_COUNT: 5
+      FRAUD_VELOCITY_WINDOW_MINUTES: 60
+      FRAUD_RAPID_TRANSFER_COUNT: 3
+      FRAUD_RAPID_TRANSFER_WINDOW_MINUTES: 10
+    # Seed on first start (seed.js exits cleanly on re-runs when data already exists),
+    # then start the server. The semicolon ensures the server always starts even if
+    # seed prints duplicate-key warnings on subsequent runs.
+    command: sh -c "node database/seed.js; node server.js"
+    depends_on:
+      db:
+        condition: service_healthy
+
+# ── Named volume so database data survives 'docker compose down' ─────────────
+volumes:
+  postgres_data:
