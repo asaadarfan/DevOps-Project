@@ -84,3 +84,76 @@ jobs:
           echo "    - latest"
           echo "    - ${{ github.sha }}"
           echo "=========================================="
+
+  # ── Job 3: Deploy to EC2 ───────────────────────────────────────────────────
+  deploy:
+    name: Deploy to EC2
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            docker pull ${{ secrets.DOCKERHUB_USERNAME }}/securebank:latest
+
+            mkdir -p /home/ubuntu/securebank
+            cat > /home/ubuntu/securebank/docker-compose.yml << 'EOF'
+            services:
+              db:
+                image: postgres:16-alpine
+                container_name: securebank_db
+                restart: unless-stopped
+                environment:
+                  POSTGRES_DB: securebank
+                  POSTGRES_USER: postgres
+                  POSTGRES_PASSWORD: postgres
+                volumes:
+                  - postgres_data:/var/lib/postgresql/data
+                healthcheck:
+                  test: ["CMD-SHELL", "pg_isready -U postgres -d securebank"]
+                  interval: 10s
+                  timeout: 5s
+                  retries: 5
+                  start_period: 20s
+              app:
+                image: ${{ secrets.DOCKERHUB_USERNAME }}/securebank:latest
+                container_name: securebank_app
+                restart: unless-stopped
+                ports:
+                  - "3000:3000"
+                environment:
+                  NODE_ENV: production
+                  PORT: 3000
+                  DB_HOST: db
+                  DB_PORT: 5432
+                  DB_NAME: securebank
+                  DB_USER: postgres
+                  DB_PASSWORD: postgres
+                  JWT_SECRET: securebank_classroom_jwt_secret_2026
+                  JWT_EXPIRES_IN: 8h
+                  FRAUD_HIGH_AMOUNT: 10000
+                  FRAUD_VELOCITY_COUNT: 5
+                  FRAUD_VELOCITY_WINDOW_MINUTES: 60
+                  FRAUD_RAPID_TRANSFER_COUNT: 3
+                  FRAUD_RAPID_TRANSFER_WINDOW_MINUTES: 10
+                command: sh -c "node database/seed.js; node server.js"
+                depends_on:
+                  db:
+                    condition: service_healthy
+            volumes:
+              postgres_data:
+            EOF
+
+            cd /home/ubuntu/securebank
+            docker-compose up -d
+
+            echo "=========================================="
+            echo "  Deployment complete!"
+            echo "  App: http://${{ secrets.EC2_HOST }}:3000"
+            echo "=========================================="
