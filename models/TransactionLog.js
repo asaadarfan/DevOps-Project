@@ -29,11 +29,12 @@ const TransactionLog = {
   async findAll({ page = 1, limit = 50, action } = {}) {
     const offset = (page - 1) * limit;
     let q = `
-      SELECT tl.*, t.amount, t.transaction_type,
+      SELECT tl.*, t.amount, tt.type_name AS transaction_type,
              u.first_name || ' ' || u.last_name  AS user_name,
              s.first_name || ' ' || s.last_name  AS staff_name
       FROM transaction_log tl
       JOIN transaction     t  ON tl.transaction_id    = t.transaction_id
+      JOIN lkp_transaction_type tt ON tt.type_id      = t.transaction_type_id
       LEFT JOIN users      u  ON tl.performed_by_user = u.user_id
       LEFT JOIN bank_staff s  ON tl.performed_by_staff = s.staff_id
       WHERE 1=1`;

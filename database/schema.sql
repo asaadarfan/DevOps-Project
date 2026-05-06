@@ -399,9 +399,9 @@ CREATE TABLE account (
 CREATE TABLE daily_limits (
   limit_id                  SERIAL        PRIMARY KEY,
   account_type_id           INTEGER       NOT NULL UNIQUE REFERENCES lkp_account_type(type_id),
-  daily_withdrawal_limit    DECIMAL(15,2) NOT NULL CHECK (daily_withdrawal_limit > 0),
-  daily_transfer_limit      DECIMAL(15,2) NOT NULL CHECK (daily_transfer_limit > 0),
-  single_transaction_limit  DECIMAL(15,2) NOT NULL CHECK (single_transaction_limit > 0),
+  daily_withdrawal_limit    DECIMAL(15,2) NOT NULL CHECK (daily_withdrawal_limit >= 0),
+  daily_transfer_limit      DECIMAL(15,2) NOT NULL CHECK (daily_transfer_limit >= 0),
+  single_transaction_limit  DECIMAL(15,2) NOT NULL CHECK (single_transaction_limit >= 0),
   updated_at                TIMESTAMPTZ   NOT NULL DEFAULT NOW()
 );
 -- Default limits seeded here (part of reference data)

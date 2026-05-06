@@ -62,7 +62,7 @@ async function getAccount(req, res) {
 async function updateAccountStatus(req, res) {
   try {
     const { status } = req.body;
-    const validStatuses = ['active', 'frozen', 'closed'];
+    const validStatuses = ['ACTIVE', 'FROZEN', 'CLOSED'];
     if (!validStatuses.includes(status)) return fail(res, 'Invalid status');
 
     const account = await Account.updateStatus(req.params.id, status);

@@ -1,9 +1,16 @@
 const db = require('../config/database');
 
 const User = {
+  /**
+   * Find user by email, JOIN user_auth to include password_hash.
+   * Required for login — bcrypt.compare needs the hash.
+   */
   async findByEmail(email) {
     const { rows } = await db.query(
-      'SELECT * FROM users WHERE email = $1',
+      `SELECT u.*, ua.password_hash
+       FROM users u
+       JOIN user_auth ua ON ua.user_id = u.user_id
+       WHERE u.email = $1`,
       [email]
     );
     return rows[0] || null;
@@ -11,20 +18,46 @@ const User = {
 
   async findById(id) {
     const { rows } = await db.query(
-      'SELECT user_id, first_name, last_name, email, phone, address, national_id, date_of_birth, branch_id, is_active, created_at FROM users WHERE user_id = $1',
+      `SELECT user_id, first_name, last_name, email, phone, national_id,
+              date_of_birth, branch_id, is_active, created_at
+       FROM users WHERE user_id = $1`,
       [id]
     );
     return rows[0] || null;
   },
 
+  /**
+   * Create a new user AND their auth record (password_hash).
+   * Schema splits identity (users) from credentials (user_auth) for BCNF.
+   */
   async create({ first_name, last_name, email, password_hash, phone, address, national_id, date_of_birth, branch_id }) {
-    const { rows } = await db.query(
-      `INSERT INTO users (first_name, last_name, email, password_hash, phone, address, national_id, date_of_birth, branch_id)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
-       RETURNING user_id, first_name, last_name, email, branch_id, created_at`,
-      [first_name, last_name, email, password_hash, phone, address, national_id, date_of_birth, branch_id]
-    );
-    return rows[0];
+    const client = await db.connect();
+    try {
+      await client.query('BEGIN');
+
+      // Insert into users table (no password_hash column here)
+      const { rows } = await client.query(
+        `INSERT INTO users (first_name, last_name, email, phone, national_id, date_of_birth, branch_id)
+         VALUES ($1,$2,$3,$4,$5,$6,$7)
+         RETURNING user_id, first_name, last_name, email, branch_id, created_at`,
+        [first_name, last_name, email, phone, national_id, date_of_birth, branch_id]
+      );
+      const user = rows[0];
+
+      // Insert credentials into user_auth table
+      await client.query(
+        `INSERT INTO user_auth (user_id, password_hash) VALUES ($1, $2)`,
+        [user.user_id, password_hash]
+      );
+
+      await client.query('COMMIT');
+      return user;
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
   },
 
   async findAll({ page = 1, limit = 20 } = {}) {

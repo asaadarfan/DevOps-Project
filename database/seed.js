@@ -284,26 +284,23 @@ async function seed() {
         (user_id, branch_id, account_type_id, account_status_id,
          balance, overdraft_limit, currency, created_by_staff)
       VALUES
-        ($1,  $6,  $11, $16, 51000.00,  0.00,     'PKR', $21),
-        ($1,  $6,  $12, $16, 14000.00,  25000.00, 'PKR', $21),
-        ($2,  $7,  $11, $16, 87000.00,  0.00,     'PKR', $21),
-        ($2,  $7,  $12, $16, 12500.00,  50000.00, 'PKR', $21),
-        ($3,  $8,  $11, $16, 65000.00,  0.00,     'PKR', $21),
-        ($3,  $8,  $12, $16, 8000.00,   10000.00, 'PKR', $21),
-        ($4,  $6,  $11, $16, 185000.00, 0.00,     'PKR', $21),
-        ($4,  $6,  $12, $16, 15500.00,  75000.00, 'PKR', $21),
-        ($5,  $7,  $11, $16, 163000.00, 0.00,     'PKR', $21),
-        ($5,  $7,  $12, $16, 28000.00,  30000.00, 'PKR', $21)
+        ($1, $6, $9,  $11, 51000.00,  0.00,     'PKR', $12),
+        ($1, $6, $10, $11, 14000.00,  25000.00, 'PKR', $12),
+        ($2, $7, $9,  $11, 87000.00,  0.00,     'PKR', $12),
+        ($2, $7, $10, $11, 12500.00,  50000.00, 'PKR', $12),
+        ($3, $8, $9,  $11, 65000.00,  0.00,     'PKR', $12),
+        ($3, $8, $10, $11, 8000.00,   10000.00, 'PKR', $12),
+        ($4, $6, $9,  $11, 185000.00, 0.00,     'PKR', $12),
+        ($4, $6, $10, $11, 15500.00,  75000.00, 'PKR', $12),
+        ($5, $7, $9,  $11, 163000.00, 0.00,     'PKR', $12),
+        ($5, $7, $10, $11, 28000.00,  30000.00, 'PKR', $12)
     `, [
       c1, c2, c3, c4, c5,                          // $1–$5
       bMain.branch_id, bNorth.branch_id,            // $6–$7
       bCapital.branch_id,                           // $8
-      null, null,                                   // $9–$10 unused
-      acctTypeMap.SAVINGS, acctTypeMap.CURRENT,     // $11–$12
-      null, null, null,                             // $13–$15 unused
-      acctStatMap.ACTIVE,                           // $16
-      null, null, null, null,                       // $17–$20 unused
-      teller.staff_id,                              // $21
+      acctTypeMap.SAVINGS, acctTypeMap.CURRENT,     // $9–$10
+      acctStatMap.ACTIVE,                           // $11
+      teller.staff_id,                              // $12
     ]);
 
     // Fetch inserted accounts in order

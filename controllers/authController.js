@@ -23,7 +23,7 @@ async function registerUser(req, res) {
     await Account.create({
       user_id: user.user_id,
       branch_id: branch_id || 1,
-      account_type: 'current',
+      account_type: 'CURRENT',
       balance: 0,
       created_by_staff: null,
     });
